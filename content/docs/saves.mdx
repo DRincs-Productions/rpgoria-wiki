@@ -1,0 +1,22 @@
+---
+title: Saves
+description: What is saved, and what your game has to do.
+---
+
+Everything is saved by `Game.exportGameState()` and restored by `Game.restoreGameState()`. Going back in the
+story also restores the positions.
+
+| Saved | Not saved |
+| --- | --- |
+| The position and the direction of the characters | The movement in progress: a `moveTo` is cancelled |
+| The routes of the NPCs, also if suspended | The registered characters, rooms and maps |
+| The layers made with `rpgoria.layers.create` and their content | The handlers of the events |
+| | The locks |
+
+When the game starts, before loading a save, register the characters, the rooms, the commitments and the maps, and call
+`rpgoria.init`.
+
+- A layer that exists already is reused: its content is replaced by the saved one. A layer that is not in the
+  save is removed.
+- Only Pixi’VN components can be saved, so don’t put the classes of PixiJS directly in a layer.
+- To save an `onVisualUpdate` or an `onCharacterRemove` function, register it with `eventDecorator`.

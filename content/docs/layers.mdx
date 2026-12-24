@@ -1,0 +1,39 @@
+---
+title: Layers and depth
+description: Draw the characters in front of and behind the objects.
+---
+
+```ts
+const ground = rpgoria.layers.create('ground');
+const people = rpgoria.layers.create('people', {
+  type: 'characters',
+  onCharacterRemove: removeCharacterView,
+});
+```
+
+`rpgoria.layers.create` adds a layer to `canvas.layers`, above the existing ones, and throws an error if the id
+is already used. Unlike the other layers of Pixi’VN, its content is [saved](/docs/saves).
+
+## Layers of characters
+
+With `type: "characters"`:
+
+- the **direct children** with a `characterId` are updated by RPGoria. A character inside another container
+  is not found;
+- `onCharacterRemove` says how to remove a character for good. `removeCharacterView` is ready to use;
+- the children are ordered by depth.
+
+## Depth
+
+With `sortMode: "y"`, who is lower on the screen is drawn in front. It is the default for the layers of
+characters. To hide a character behind a tree, put the tree in the same layer:
+
+```ts
+const tree = new ImageSprite({ anchor: { x: 0.5, y: 1 } }, 'tree');
+tree.position.set(200, 144);
+tree.rpgDepth = 136; // instead of y
+people.addChild(tree);
+```
+
+The depth is `rpgDepth`, or else `y`. For this reason the anchor should be at the bottom of the image, where
+it touches the ground. `zIndex` is not used in these layers.

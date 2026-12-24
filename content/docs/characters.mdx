@@ -1,0 +1,77 @@
+---
+title: Characters
+description: Register who can walk, and show them.
+---
+
+A character has two parts: what it **is** (registered) and how it **looks** (a canvas component).
+
+## Register
+
+```ts
+RegisteredCharacterMapElements.add(
+  new CharacterMapStoredClass('mc', { position: { x: 5, y: 3, unit: 'cell' } }),
+  new CharacterMapStoredClass('emma', { movement: { id: 'walk', speed: 60 } }),
+);
+```
+
+| Property | Default | Meaning |
+| --- | --- | --- |
+| `position` | | Where the player starts the game. NPCs are placed by their [routines](/docs/routines). |
+| `facing` | `"down"` | The initial direction. |
+| `solid` | the `solidCharacters` of `init` | Whether it blocks the other solid characters. |
+| `footprint` | one cell, or 60% × 40% of a cell in free mode | The space it occupies, whatever the size of its image. |
+| `movement` | `"walk"` | The default movement model. |
+
+`RegisteredCharacterMapElements` has `add`, `get`, `has`, `keys`, `values`, `remove` and `clear`. A character
+removed and registered again finds the position it had. Extend `CharacterMapStoredClass` to add your
+own properties.
+
+## Show
+
+`CharacterAnimatedSprite` follows the character, chooses the animation and hides itself when the character is
+in another room. Add it **directly** to a [layer](/docs/layers) with `type: "characters"`.
+
+```ts
+people.addChild(
+  new CharacterAnimatedSprite({ characterId: 'emma', defaultSpritesheet: 'emma' }),
+);
+```
+
+The animations of the spritesheet are found by name, from the most specific:
+
+- while it moves: `run_left`, `walk_left`, `left`, `run`, `walk`;
+- while it is still: `idle_left`, `idle`, or else the first frame of the walk.
+
+`idleSpritesheet` can be a different file. The anchor of the image is between the feet.
+
+### Your own component
+
+Any Pixi’VN component works if it has a `characterId` and an `onVisualUpdate` method:
+
+```ts
+@canvasComponentDecorator({ name: 'GhostSprite' })
+class GhostSprite extends CharacterAnimatedSprite {
+  override onVisualUpdate(state: VisualState, changes: VisualChanges) {
+    super.onVisualUpdate(state, changes);
+    this.alpha = state.isMoving ? 0.5 : 1;
+  }
+}
+```
+
+`onVisualUpdate` is called only when something changed. `state` has the position, `facing`, `angle`, `speed`,
+`isMoving`, `movementId` and `isPresent`.
+
+## Ask where they are
+
+```ts
+rpgoria.characters.getState('emma'); // { roomId, isPresent, position, cell, facing, isMoving, ... }
+rpgoria.characters.current; // the characters in the current room, including the player
+rpgoria.characters.getByRoom('house');
+```
+
+`position` and `cell` are `undefined` when the character is not in the current room.
+
+## Remove for good
+
+`rpgoria.characters.removeFromMap("emma")` cancels her movements, removes her images from the layers,
+unregisters her and deletes her saved position.

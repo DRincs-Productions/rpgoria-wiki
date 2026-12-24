@@ -1,0 +1,32 @@
+---
+title: Camera and parallax
+description: Scroll the level, with the background at different speeds.
+---
+
+The camera follows the player, and stops at the limits of the level. It moves the layers made with
+`scrolloria.layers.create`:
+
+```ts
+scrolloria.layers.create('sky', { parallax: 0 }); // still
+scrolloria.layers.create('hills', { parallax: 0.5 }); // half speed
+scrolloria.layers.create('ground'); // 1, with the characters
+scrolloria.layers.create('people', { type: 'characters' });
+```
+
+```ts
+camera.follow('emma');
+camera.x = 300; // stop following, and stay here
+```
+
+`camera.x` is the left side of the visible area. To go where the player clicks, add it to the position on the
+screen:
+
+```ts
+stage.on('pointerdown', (event) => {
+  void movement.moveTo('mc', camera.x + event.getLocalPosition(stage).x);
+});
+```
+
+A background with parallax `p` must be at least `(level width - screen width) × p + screen width` wide.
+
+The camera and the parallax are saved.

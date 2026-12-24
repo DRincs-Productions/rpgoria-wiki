@@ -1,0 +1,103 @@
+---
+title: Quick start
+description: A player that walks in a room with the keyboard.
+---
+
+## Install
+
+```bash
+npm install @drincs/rpgoria @drincs/nqtr @drincs/pixi-vn
+```
+
+## Prepare the world
+
+The characters and the rooms are those of Pixi’VN and NQTR.
+
+```ts title="world.ts"
+import {
+  LocationBaseModel,
+  MapBaseModel,
+  RegisteredLocations,
+  RegisteredMaps,
+  RegisteredRooms,
+  RoomBaseModel,
+} from '@drincs/nqtr';
+import { Assets, CharacterBaseModel, RegisteredCharacters } from '@drincs/pixi-vn';
+import { CharacterMapStoredClass, RegisteredCharacterMapElements, rpgoria } from '@drincs/rpgoria';
+
+export function registerWorld() {
+  Assets.add({ alias: 'mc', src: '/assets/mc.json' });
+  RegisteredCharacters.add(new CharacterBaseModel('mc', { name: 'Alex' }));
+
+  const world = new MapBaseModel('world', { name: 'World' });
+  const town = new LocationBaseModel('town', world, { name: 'Town' });
+  RegisteredMaps.add(world);
+  RegisteredLocations.add(town);
+  RegisteredRooms.add(new RoomBaseModel('village', town, { name: 'Village' }));
+
+  // Where the characters can walk: # is a wall.
+  rpgoria.maps.register('village', {
+    columns: 6,
+    rows: 4,
+    blocked: ['######', '#....#', '#..#.#', '######'],
+  });
+
+  // The characters that can walk.
+  RegisteredCharacterMapElements.add(
+    new CharacterMapStoredClass('mc', { position: { x: 1, y: 1, unit: 'cell' } }),
+  );
+}
+```
+
+## Start
+
+```ts title="main.ts"
+import { navigator } from '@drincs/nqtr';
+import { Game } from '@drincs/pixi-vn';
+import {
+  CharacterAnimatedSprite,
+  movement,
+  removeCharacterView,
+  rpgoria,
+} from '@drincs/rpgoria';
+import { registerWorld } from './world';
+
+await Game.init(document.body, { width: 320, height: 192 });
+registerWorld();
+navigator.currentRoom = 'village';
+
+await rpgoria.init({
+  player: 'mc',
+  movement: { mode: 'grid', cellSize: 16 },
+});
+
+const people = rpgoria.layers.create('people', {
+  type: 'characters',
+  onCharacterRemove: removeCharacterView,
+});
+people.addChild(new CharacterAnimatedSprite({ characterId: 'mc', defaultSpritesheet: 'mc' }));
+
+movement.bindKeyboard('mc');
+```
+
+The arrows and WASD move the character, Shift makes it run.
+
+## Options of `rpgoria.init`
+
+Call it after `Game.init`. The movement mode can’t change during a game: calling `init` again stops all
+the characters.
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `player` | | The character of the player. Its room is always `navigator.currentRoom`. All the others are NPCs. |
+| `movement.mode` | `"free"` | `"grid"` or `"free"`. See [Movement](/docs/movement). |
+| `movement.updateMode` | `"auto"` | With `"manual"` you call `movement.update(seconds)`, e.g. in the tests. |
+| `movement.cellSize` | `32` | The size in pixels of the cells, in the rooms without their own. |
+| `movement.models` | `walk` 96 px/s, `run` 176 px/s | More movement models, or replacements for these two. |
+| `movement.solidCharacters` | `true` | Whether the characters block each other, unless they say otherwise. |
+| `routine.secondsPerTimeUnit` | `60` | The seconds of walking in a unit of NQTR time. See [Routines](/docs/routines). |
+
+<Callout title="Pixel art">
+  Add `antialias: false` and `roundPixels: true` to `Game.init`, and `image-rendering: pixelated` to the
+  CSS of the canvas. Otherwise the characters look blurred while they walk.
+</Callout>

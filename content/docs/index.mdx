@@ -1,13 +1,28 @@
 ---
-title: Hello World
-description: Your first document
+title: Introduction
+description: What RPGoria and Scrolloria are, and which one to use.
 ---
 
-Welcome to the docs! You can start writing documents in `/content/docs`.
+RPGoria and Scrolloria move the characters of a game made with [Pixi’VN](https://pixi-vn.com). They use
+NQTR for the rooms, the time and the routines of the characters.
 
-## What is Next?
+| | RPGoria | Scrolloria |
+| --- | --- | --- |
+| Package | `@drincs/rpgoria` | `@drincs/scrolloria` |
+| View | From above, as in the classic RPGs | From the side |
+| Directions | Up, down, left and right, or any angle | Left and right |
+| Position | `x` and `y`, in cells or pixels | `x`, in pixels |
+
+Install only one of them: Scrolloria already includes the parts of RPGoria that it needs.
 
 <Cards>
-  <Card title="Learn more about Next.js" href="https://nextjs.org/docs" />
-  <Card title="Learn more about Fumadocs" href="https://fumadocs.dev" />
+  <Card title="Quick start" href="/docs/quick-start" />
+  <Card title="Scrolloria" href="/docs/scrolloria" />
+  <Card title="All the functions" href="/docs/functions" />
 </Cards>
+
+## Who decides what
+
+- **NQTR** decides in which room a character is, and when.
+- **RPGoria** decides where the character is inside the room, and how it gets there.
+- **Your game** decides what to show. RPGoria tells a canvas component where the character is.

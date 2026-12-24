@@ -1,0 +1,32 @@
+---
+title: Teleport
+description: Put a character somewhere immediately, also in another room.
+---
+
+```ts
+await movement.teleport('mc', { roomId: 'house', x: 9, y: 7, unit: 'cell', facing: 'up' });
+```
+
+Without `roomId`, the character stays in its room.
+
+- The **player** changes `navigator.currentRoom`.
+- An **NPC** gets a temporary NQTR commitment. By default it lasts one `defaultTimeSpent`, then the NPC goes
+  back to its routine. Change it with `schedule`; `{}` keeps the NPC there until its next teleport.
+
+```ts
+await movement.teleport('emma', { roomId: 'house', x: 3, y: 4 }, { schedule: {} });
+```
+
+If the point is not free, the nearest free one is used.
+
+| `status` | Meaning |
+| --- | --- |
+| `reached` | It is in the requested point. |
+| `reached_nearest` | It is in the nearest free point. |
+| `unchanged` | It was already there. |
+| `unreachable` | There is no free point in the room. |
+| `cancelled` | Another teleport of the same character replaced this one. |
+| `failed` | The room or the character does not exist, or the map can’t be loaded. |
+
+The result also has the effective `position` and `roomId`. Until the map of the room is ready, the character
+continues what it was doing, and its new commands are refused. If the teleport fails, nothing changes.

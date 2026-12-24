@@ -1,0 +1,67 @@
+---
+title: All the functions
+description: The list of the public functions, and of what is planned.
+---
+
+Everything in the first two tables is implemented and tested.
+
+## RPGoria
+
+| Function | What it does |
+| --- | --- |
+| `rpgoria.init(options)` | Configures the library. |
+| `rpgoria.maps.register(roomId, map)` | Sets where the characters can walk. |
+| `rpgoria.maps.prepare(roomId)` | Loads a map in advance. |
+| `rpgoria.maps.has(roomId)` | Whether the room has a map. |
+| `rpgoria.maps.toCell(position, roomId?)` | From a position to its cell. |
+| `rpgoria.maps.toPixels(position, roomId?)` | From a position to pixels. |
+| `rpgoria.layers.create(id, options?)` | Creates a layer that is saved. |
+| `rpgoria.characters.current` | The characters in the current room. |
+| `rpgoria.characters.getByRoom(roomId)` | The characters in a room. |
+| `rpgoria.characters.getState(id)` | Where a character is and what it does. |
+| `rpgoria.characters.removeFromMap(id)` | Removes a character for good. |
+| `rpgoria.routine.continue(id)` | Resumes the route of an NPC. |
+| `rpgoria.routine.refresh()` | Realigns all the NPCs with NQTR. |
+| `movement.setDirection(id, direction, options?)` | Walks in a direction. |
+| `movement.moveTo(id, position, options?)` | Walks to a point. |
+| `movement.cancelMoveTo(id)` | Cancels a `moveTo`. |
+| `movement.teleport(id, destination, options?)` | Moves immediately, also to another room. |
+| `movement.face(id, direction)` | Turns a character. |
+| `movement.lock(id?)`, `movement.unlock(id?)` | Prevents and allows the movement. |
+| `movement.bindKeyboard(id, options?)` | Controls a character with the keyboard. |
+| `movement.update(seconds)` | Advances the time, with `updateMode: "manual"`. |
+| `addMovementHandler(options)` | Listens to an event. |
+| `removeCharacterView(id, layer)` | A ready-made `onCharacterRemove`. |
+
+Classes: `CharacterMapStoredClass`, `CharacterAnimatedSprite`, `RpgCommitment`, `RpgoriaError`. Registry:
+`RegisteredCharacterMapElements`.
+
+From `@drincs/rpgoria/tiled`: `loadTiledMap(asset)`, `tiledToRoomMap(json)`, `TiledTileLayer.from(asset, layer)`.
+
+## Scrolloria
+
+| Function | What it does |
+| --- | --- |
+| `scrolloria.init(options)` | Configures the library. |
+| `scrolloria.levels.register(roomId, level)` | Sets the width, the walls and the entrances of a room. |
+| `scrolloria.layers.create(id, options?)` | Creates a layer with its parallax. |
+| `scrolloria.characters.current`, `getByRoom`, `getState`, `removeFromMap` | As in RPGoria. |
+| `scrolloria.routine.continue(id)`, `refresh()` | As in RPGoria. |
+| `movement.setDirection(id, "left" \| "right" \| "stop", options?)` | Walks in a direction. |
+| `movement.moveTo(id, x, options?)`, `cancelMoveTo(id)` | Walks to a point. |
+| `movement.teleport(id, { x, roomId, facing }, options?)` | Moves immediately. |
+| `movement.face`, `lock`, `unlock`, `bindKeyboard`, `update` | As in RPGoria. |
+| `camera.follow(id)`, `camera.x`, `camera.target` | Moves the camera. |
+| `addMovementHandler(options)` | Listens to an event. |
+
+Classes: `ScrollCharacter`, `ScrollCharacterSprite`, `ScrollCommitment`. Registry: `RegisteredScrollCharacters`.
+
+## Planned
+
+| Feature | Library |
+| --- | --- |
+| Maps from LDtk and Paper Maker | RPGoria |
+| Camera for the maps larger than the screen | RPGoria |
+| NPCs that follow someone, or wander | RPGoria |
+| Other strategies when a point can’t be reached | RPGoria |
+| Simplified simulation of the NPCs outside the screen | RPGoria |

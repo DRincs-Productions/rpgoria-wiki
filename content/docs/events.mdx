@@ -1,0 +1,37 @@
+---
+title: Events
+description: React to what the characters do.
+---
+
+```ts
+const remove = addMovementHandler({
+  event: 'characterEncounter',
+  actor: 'player',
+  handler: ({ otherId }) => {
+    if (otherId === 'ghost') return { block: false };
+  },
+});
+```
+
+`actor` (`"player"` or `"npc"`), `characterId` and `once` are optional filters. The handlers are not saved:
+register them when the game starts.
+
+| Event | When |
+| --- | --- |
+| `movementStart`, `movementEnd` | The character starts to move, or is still again. |
+| `positionChanged` | At the end of each step in grid mode, at each frame in free mode. It has `from`, `to`, `fromCell` and `toCell`. |
+| `facingChanged` | The character turns. |
+| `movementBlocked` | Something stops it: `by` is `"map"` or `"character"`. Once, until it moves again. |
+| `characterEncounter` | It walks into another character. Once per contact. |
+| `moveToCompleted` | A `moveTo` ended by itself, not when it is cancelled. |
+| `teleported` | A teleport has moved the character. |
+
+## Decide who can pass
+
+Only `characterEncounter` accepts a decision. Return `{ block: true }` or `{ block: false }`, or call
+`event.preventDefault()` to let the character pass. `event.willBlock` is what happens without a decision.
+The handlers with a `characterId` are called last, and the last decision wins.
+
+## Errors
+
+An error in a handler does not stop the game: it is sent to `Game.addOnError`.

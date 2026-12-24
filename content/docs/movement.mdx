@@ -1,0 +1,93 @@
+---
+title: Movement
+description: Move the player and the NPCs, on a grid or freely.
+---
+
+The same functions move the player and the NPCs. A new command replaces the previous one of the same
+character.
+
+## Grid or free
+
+| | `"grid"` | `"free"` |
+| --- | --- | --- |
+| Where | Always in the center of a cell | Anywhere |
+| Directions | Four | Any angle |
+| Step | A step is always completed | Stops immediately |
+| Positions without `unit` | Cells | Pixels |
+
+In grid mode, a direction pressed in the last 0.15 seconds of a step is remembered and used for the next one.
+
+## With the keyboard
+
+```ts
+const release = movement.bindKeyboard('mc');
+release(); // give the keyboard back
+```
+
+The options are `keys`, `runKeys`, `runMovement`, `movement` and `target`. The keys are ignored while the
+player types in a text field.
+
+## In a direction
+
+```ts
+movement.setDirection('mc', 'left');
+movement.setDirection('mc', 'left', { movement: 'run' });
+movement.setDirection('mc', { x: 1, y: 0.5 }); // e.g. from a joystick
+movement.setDirection('mc', 'stop');
+```
+
+The character walks until the next command. `"stop"` does not interrupt a `moveTo`.
+
+## To a point
+
+```ts
+const result = await movement.moveTo('emma', { x: 9, y: 4, unit: 'cell' });
+```
+
+The character walks around the walls and the solid characters. If someone is in the way it waits up to
+3 seconds.
+
+| `status` | Meaning |
+| --- | --- |
+| `reached` | It is there. |
+| `reached_nearest` | The point can’t be reached: it is at the nearest one. |
+| `unreachable` | No point is nearer than the current one, or the character is not in the current room. |
+| `cancelled` | `reason` is `explicit`, `replaced`, `manual_input`, `teleport` or `unregistered`. |
+
+`moveTo` works in the current room only. `await movement.cancelMoveTo("emma")` ends when she is still.
+
+To go where the player clicks:
+
+```ts
+stage.on('pointerdown', (event) => {
+  const { x, y } = event.getLocalPosition(stage);
+  void movement.moveTo('mc', { x, y, unit: 'pixel' });
+});
+```
+
+## During a dialogue
+
+```ts
+movement.lock(); // everyone, or lock("mc")
+await narration.call('talk_with_emma', {});
+movement.unlock();
+```
+
+An interrupted `moveTo` continues after the unlock. `movement.face("emma", "left")` turns a character that is
+still.
+
+## Movement models
+
+```ts
+await rpgoria.init({
+  movement: {
+    mode: 'free',
+    models: [{ id: 'sneak', speed: 40, acceleration: 200 }],
+  },
+});
+movement.setDirection('mc', 'left', { movement: 'sneak' });
+```
+
+- `speed`: pixels per second.
+- `ease`: grid mode only. The timing of a step, as a function or a cubic Bézier curve like `[0.4, 0, 0.2, 1]`.
+- `acceleration`: free mode only, in pixels per second squared.

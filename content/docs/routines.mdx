@@ -1,0 +1,63 @@
+---
+title: NPC routines
+description: Where the NPCs are and where they walk, at each time of the day.
+---
+
+An NQTR commitment says in which room a character is, and when. `RpgCommitment` also says where.
+
+```ts
+const emmaWalk = new RpgCommitment('emma_walk', 'emma', {
+  timeSlot: { from: 8, to: 12 },
+  rpg: {
+    spawn: { x: 6, y: 5, unit: 'cell' }, // the door
+    position: { x: 15, y: 6, unit: 'cell' },
+    path: [
+      { x: 15, y: 9, unit: 'cell', wait: 2 },
+      { x: 6, y: 9, unit: 'cell' },
+    ],
+    loop: true,
+  },
+});
+RegisteredCommitments.add(emmaWalk);
+RegisteredRooms.add(new RoomBaseModel('village', town, { name: 'Village', routine: [emmaWalk] }));
+```
+
+| Property | Meaning |
+| --- | --- |
+| `position` | Where the activity takes place. |
+| `spawn` | Where the NPC appears when it comes from another room, before walking to `position`. |
+| `path` | Other points to reach, in order. |
+| `loop` | Start again after the last point. |
+| `facing` | The direction to face at the end. |
+| `movement` | The movement model. |
+
+Each point can have a `wait` in seconds, and an `onReach` function that is called only while the player is in
+the room. Your own commitment classes work too, if they have a `rpg` property.
+
+<Callout type="warn">
+  An NPC whose commitment has no `rpg.position` is in the room for NQTR, but it is not shown.
+</Callout>
+
+## When the time changes
+
+The changes of time and room are detected automatically.
+
+- If the next activity is in the **same room**, the NPC walks there from where it is.
+- If the player comes back to a room, the NPCs are where their route has led them in the meantime:
+  `routine.secondsPerTimeUnit` is how many seconds of walking are in one unit of NQTR time.
+- If the time goes **back**, the NPCs keep their activity until the time reaches again the last moment
+  processed. To realign them immediately, call `rpgoria.routine.refresh()`.
+
+## When the game takes control
+
+`moveTo`, `setDirection` and `teleport` suspend the route of an NPC. It is never resumed automatically before
+the next activity:
+
+```ts
+await movement.moveTo('emma', nearThePlayer);
+await narration.call('talk_with_emma', {});
+rpgoria.routine.continue('emma'); // false if there is nothing to resume, or the next point can’t be reached
+```
+
+`rpgoria.routine.refresh()` starts the suspended routes again from their first point. Use it also after changing the
+priority of a commitment without changing the time.
