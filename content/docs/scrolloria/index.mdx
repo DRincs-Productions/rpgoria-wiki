@@ -37,7 +37,10 @@ people.addChild(
   new ScrollCharacterSprite({ characterId: 'mc', defaultSpritesheet: 'mc', y: 160 }),
 );
 
-movement.bindKeyboard('mc'); // the arrows, A and D
+// Connect your buttons.
+const controls = movement.createControls('mc');
+controls.press('right');
+controls.release('right');
 ```
 
 Without animations for the left, `ScrollCharacterSprite` mirrors the image, that must face right.
@@ -59,3 +62,14 @@ new ScrollCommitment('emma_walk', 'emma', {
 ```
 
 For all the rest, see [NPC routines](/docs/routines).
+
+## Doors and interaction
+
+[Interaction](/docs/interaction), [behaviors](/docs/behaviors) and [room changes](/docs/rooms) work as in RPGoria, with
+`scrolloria` instead of `rpgoria`. The distances are always in pixels. An activity uses `ScrollActivity`:
+
+```ts
+new ScrollActivity('to_park', () => scrolloria.changeRoom('park'), {
+  scroll: { x: 1268, width: 12 },
+});
+```

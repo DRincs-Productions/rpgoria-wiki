@@ -28,6 +28,7 @@ RegisteredRooms.add(new RoomBaseModel('village', town, { name: 'Village', routin
 | `spawn` | Where the NPC appears when it comes from another room, before walking to `position`. |
 | `path` | Other points to reach, in order. |
 | `loop` | Start again after the last point. |
+| `wander` | `true`, or `{ radius, pause }`: after the end of the route, the NPC walks around freely. |
 | `facing` | The direction to face at the end. |
 | `movement` | The movement model. |
 

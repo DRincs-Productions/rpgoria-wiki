@@ -1,6 +1,6 @@
 ---
 title: Quick start
-description: A player that walks in a room with the keyboard.
+description: A player that walks in a room with the arrow keys.
 ---
 
 ## Install
@@ -77,10 +77,19 @@ const people = rpgoria.layers.create('people', {
 });
 people.addChild(new CharacterAnimatedSprite({ characterId: 'mc', defaultSpritesheet: 'mc' }));
 
-movement.bindKeyboard('mc');
+// Your keys: here only the arrows.
+const controls = movement.createControls('mc');
+const directions = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' } as const;
+type Arrow = keyof typeof directions;
+window.addEventListener('keydown', ({ code }) => {
+  if (code in directions) controls.press(directions[code as Arrow]);
+});
+window.addEventListener('keyup', ({ code }) => {
+  if (code in directions) controls.release(directions[code as Arrow]);
+});
 ```
 
-The arrows and WASD move the character, Shift makes it run.
+The arrows move the character. See [Movement](/docs/movement) for running and for the other devices.
 
 ## Options of `rpgoria.init`
 
@@ -95,6 +104,7 @@ the characters.
 | `movement.cellSize` | `32` | The size in pixels of the cells, in the rooms without their own. |
 | `movement.models` | `walk` 96 px/s, `run` 176 px/s | More movement models, or replacements for these two. |
 | `movement.solidCharacters` | `true` | Whether the characters block each other, unless they say otherwise. |
+| `camera.axis` | `"both"` | With `"x"` or `"y"` the camera moves in one direction only. |
 | `routine.secondsPerTimeUnit` | `60` | The seconds of walking in a unit of NQTR time. See [Routines](/docs/routines). |
 
 <Callout title="Pixel art">

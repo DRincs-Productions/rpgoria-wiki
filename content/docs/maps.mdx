@@ -28,19 +28,7 @@ convert the positions.
 
 ## Doors
 
-A door is an [event](/docs/events) that changes the room:
-
-```ts
-addMovementHandler({
-  event: 'positionChanged',
-  actor: 'player',
-  handler: ({ toCell }) => {
-    if (navigator.currentRoomId === 'village' && toCell.x === 6 && toCell.y === 4) {
-      navigator.currentRoom = 'house';
-    }
-  },
-});
-```
+A door is an [activity](/docs/interaction) with a place on the map. To add a fade, see [Changing room](/docs/rooms).
 
 ## Tiled
 

@@ -17,15 +17,27 @@ character.
 
 In grid mode, a direction pressed in the last 0.15 seconds of a step is remembered and used for the next one.
 
-## With the keyboard
+## With your buttons
+
+The keys belong to your game: RPGoria only needs to know what the player holds.
 
 ```ts
-const release = movement.bindKeyboard('mc');
-release(); // give the keyboard back
+const controls = movement.createControls('mc');
+const directions = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' } as const;
+
+window.addEventListener('keydown', ({ code }) => {
+  if (code in directions) controls.press(directions[code as keyof typeof directions]);
+  if (code === 'ShiftLeft') controls.setRunning(true);
+});
+window.addEventListener('keyup', ({ code }) => {
+  if (code in directions) controls.release(directions[code as keyof typeof directions]);
+  if (code === 'ShiftLeft') controls.setRunning(false);
+});
+window.addEventListener('blur', controls.releaseAll);
 ```
 
-The options are `keys`, `runKeys`, `runMovement`, `movement` and `target`. The keys are ignored while the
-player types in a text field.
+The same functions work for a gamepad or for the buttons of a touch screen. The directions still held after a
+dialogue or a teleport are used again. `controls.dispose()` disconnects them.
 
 ## In a direction
 
@@ -56,16 +68,38 @@ The character walks around the walls and the solid characters. If someone is in 
 
 `moveTo` works in the current room only. `await movement.cancelMoveTo("emma")` ends when she is still.
 
-To go where the player clicks:
+## With a click
+
+Your game decides whether the player can click on the map. These are the tools:
 
 ```ts
-stage.on('pointerdown', (event) => {
-  const { x, y } = event.getLocalPosition(stage);
-  void movement.moveTo('mc', { x, y, unit: 'pixel' });
+// A component of yours that shows the destination, in a layer that is not saved.
+const marker = new ImageSprite({ anchor: 0.5, visible: false }, 'marker');
+rpgoria.layers.create('markers', { saved: false }).addChild(marker);
+
+const { stage } = canvas.app;
+stage.eventMode = 'static';
+stage.hitArea = canvas.app.screen;
+stage.on('pointerdown', async (event) => {
+  const point = { ...camera.toMap(event.getLocalPosition(stage)), unit: 'pixel' } as const;
+  const [character] = rpgoria.characters.getAt(point);
+  if (character && character !== 'mc') {
+    await movement.approach('mc', character);
+  } else {
+    await movement.moveTo('mc', point, { marker });
+  }
 });
 ```
 
+- `camera.toMap` converts a point of the canvas to a point of the map.
+- `rpgoria.characters.getAt` says who is in a point. It counts the space on the ground, not the image.
+- `movement.approach` walks near a character, even if it moves, and turns towards it. Its result is like the one
+  of `moveTo`.
+- `marker` is shown at the point that will really be reached, and hidden at the end.
+
 ## During a dialogue
+
+To talk to an NPC, see [Interaction](/docs/interaction).
 
 ```ts
 movement.lock(); // everyone, or lock("mc")

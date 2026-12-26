@@ -67,6 +67,7 @@ class GhostSprite extends CharacterAnimatedSprite {
 rpgoria.characters.getState('emma'); // { roomId, isPresent, position, cell, facing, isMoving, ... }
 rpgoria.characters.current; // the characters in the current room, including the player
 rpgoria.characters.getByRoom('house');
+rpgoria.characters.getAt({ x: 5, y: 3, unit: 'cell' }); // who is in a point of the current room
 ```
 
 `position` and `cell` are `undefined` when the character is not in the current room.

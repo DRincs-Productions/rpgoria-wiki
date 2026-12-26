@@ -1,0 +1,36 @@
+---
+title: Changing room
+description: Go to another room, with your own effects.
+---
+
+`navigator.currentRoom = "house"` is immediate. To hide the change with an effect, use `changeRoom`:
+
+```ts
+const curtain = document.getElementById('curtain') as HTMLElement;
+const fade = (from: number, to: number) =>
+  curtain.animate({ opacity: [from, to] }, { duration: 300, fill: 'forwards' }).finished;
+
+await rpgoria.changeRoom('house', {
+  onLeave: () => fade(0, 1),
+  onEnter: () => fade(1, 0),
+});
+```
+
+The effects are up to you: any function that returns a promise works, with CSS, PixiJS or a library. The order is:
+
+1. the player is locked, and the map of the new room starts to load;
+2. `onLeave` hides the old room;
+3. the room changes, with the characters and the camera already in place;
+4. `onEnter` shows the new room, and then the player can move.
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `position` | the entrance of the map | Where the player appears. |
+| `facing` | the current one | The direction to face. |
+| `onLeave`, `onEnter` | | The effects. |
+
+It returns `false` if the room has not changed: it does not exist, another change is in progress, or a game has been
+loaded in the meantime. Once `onLeave` has started, `onEnter` is always called, so the screen never stays hidden.
+
+The playground of RPGoria has three effects ready to copy: a fade, a circle around the player and a sliding curtain. They
+are in `playground/src/transitions.ts`.
