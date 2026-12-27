@@ -73,9 +73,9 @@ The character walks around the walls and the solid characters. If someone is in 
 Your game decides whether the player can click on the map. These are the tools:
 
 ```ts
-// A component of yours that shows the destination, in a layer that is not saved.
+// A component of yours that shows the destination.
 const marker = new ImageSprite({ anchor: 0.5, visible: false }, 'marker');
-rpgoria.layers.create('markers', { saved: false }).addChild(marker);
+rpgoria.layers.create('markers').addChild(marker);
 
 const { stage } = canvas.app;
 stage.eventMode = 'static';

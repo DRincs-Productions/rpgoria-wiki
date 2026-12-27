@@ -12,10 +12,9 @@ const people = rpgoria.layers.create('people', {
 ```
 
 `rpgoria.layers.create` adds a layer to `canvas.layers`, above the existing ones, and throws an error if the id
-is already used. Unlike the other layers of Pixi’VN, its content is [saved](/docs/saves).
+is already used. The layers belong to your game: they are not [saved](/docs/saves), so create them each time it starts.
 
-The [camera](/docs/camera) moves these layers. With `saved: false` a layer is not saved, and loading a save does not
-touch it: use it for temporary things.
+The [camera](/docs/camera) moves these layers.
 
 ## Layers of characters
 
