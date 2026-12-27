@@ -1,0 +1,127 @@
+---
+title: Movement
+description: Move the player and the NPCs, on a grid or freely.
+---
+
+The same functions move the player and the NPCs. A new command replaces the previous one of the same
+character.
+
+## Grid or free
+
+| | `"grid"` | `"free"` |
+| --- | --- | --- |
+| Where | Always in the center of a cell | Anywhere |
+| Directions | Four | Any angle |
+| Step | A step is always completed | Stops immediately |
+| Positions without `unit` | Cells | Pixels |
+
+In grid mode, a direction pressed in the last 0.15 seconds of a step is remembered and used for the next one.
+
+## With your buttons
+
+The keys belong to your game: RPGoria only needs to know what the player holds.
+
+```ts
+const controls = movement.createControls('mc');
+const directions = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' } as const;
+
+window.addEventListener('keydown', ({ code }) => {
+  if (code in directions) controls.press(directions[code as keyof typeof directions]);
+  if (code === 'ShiftLeft') controls.setRunning(true);
+});
+window.addEventListener('keyup', ({ code }) => {
+  if (code in directions) controls.release(directions[code as keyof typeof directions]);
+  if (code === 'ShiftLeft') controls.setRunning(false);
+});
+window.addEventListener('blur', controls.releaseAll);
+```
+
+The same functions work for a gamepad or for the buttons of a touch screen. The directions still held after a
+dialogue or a teleport are used again. `controls.dispose()` disconnects them.
+
+## In a direction
+
+```ts
+movement.setDirection('mc', 'left');
+movement.setDirection('mc', 'left', { movement: 'run' });
+movement.setDirection('mc', { x: 1, y: 0.5 }); // e.g. from a joystick
+movement.setDirection('mc', 'stop');
+```
+
+The character walks until the next command. `"stop"` does not interrupt a `moveTo`.
+
+## To a point
+
+```ts
+const result = await movement.moveTo('emma', { x: 9, y: 4, unit: 'cell' });
+```
+
+The character walks around the walls and the solid characters. If someone is in the way it waits up to
+3 seconds.
+
+| `status` | Meaning |
+| --- | --- |
+| `reached` | It is there. |
+| `reached_nearest` | The point can’t be reached: it is at the nearest one. |
+| `unreachable` | No point is nearer than the current one, or the character is not in the current room. |
+| `cancelled` | `reason` is `explicit`, `replaced`, `manual_input`, `teleport` or `unregistered`. |
+
+`moveTo` works in the current room only. `await movement.cancelMoveTo("emma")` ends when she is still.
+
+## With a click
+
+Your game decides whether the player can click on the map. These are the tools:
+
+```ts
+// A component of yours that shows the destination, in a layer that is not saved.
+const marker = new ImageSprite({ anchor: 0.5, visible: false }, 'marker');
+rpgoria.layers.create('markers', { saved: false }).addChild(marker);
+
+const { stage } = canvas.app;
+stage.eventMode = 'static';
+stage.hitArea = canvas.app.screen;
+stage.on('pointerdown', async (event) => {
+  const point = { ...camera.toMap(event.getLocalPosition(stage)), unit: 'pixel' } as const;
+  const [character] = rpgoria.characters.getAt(point);
+  if (character && character !== 'mc') {
+    await movement.approach('mc', character);
+  } else {
+    await movement.moveTo('mc', point, { marker });
+  }
+});
+```
+
+- `camera.toMap` converts a point of the canvas to a point of the map.
+- `rpgoria.characters.getAt` says who is in a point. It counts the space on the ground, not the image.
+- `movement.approach` walks near a character, even if it moves, and turns towards it. Its result is like the one
+  of `moveTo`.
+- `marker` is shown at the point that will really be reached, and hidden at the end.
+
+## During a dialogue
+
+To talk to an NPC, see [Interaction](/docs/interaction).
+
+```ts
+movement.lock(); // everyone, or lock("mc")
+await narration.call('talk_with_emma', {});
+movement.unlock();
+```
+
+An interrupted `moveTo` continues after the unlock. `movement.face("emma", "left")` turns a character that is
+still.
+
+## Movement models
+
+```ts
+await rpgoria.init({
+  movement: {
+    mode: 'free',
+    models: [{ id: 'sneak', speed: 40, acceleration: 200 }],
+  },
+});
+movement.setDirection('mc', 'left', { movement: 'sneak' });
+```
+
+- `speed`: pixels per second.
+- `ease`: grid mode only. The timing of a step, as a function or a cubic Bézier curve like `[0.4, 0, 0.2, 1]`.
+- `acceleration`: free mode only, in pixels per second squared.

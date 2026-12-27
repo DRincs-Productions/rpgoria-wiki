@@ -1,0 +1,23 @@
+{
+  "pages": [
+    "index",
+    "quick-start",
+    "---RPGoria---",
+    "characters",
+    "movement",
+    "teleport",
+    "routines",
+    "behaviors",
+    "interaction",
+    "rooms",
+    "maps",
+    "layers",
+    "camera",
+    "events",
+    "saves",
+    "---Scrolloria---",
+    "...scrolloria",
+    "---Reference---",
+    "functions"
+  ]
+}

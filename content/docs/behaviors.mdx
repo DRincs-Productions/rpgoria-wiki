@@ -1,0 +1,54 @@
+---
+title: NPC behaviors
+description: NPCs that follow, chase or wander.
+---
+
+A behavior is what an NPC does by itself, outside its [routine](/docs/routines).
+
+## Follow
+
+```ts
+rpgoria.behavior.follow('liam', 'mc', { betweenRooms: true });
+```
+
+With `betweenRooms`, a companion of the player also enters the other rooms with it, and NQTR does not send it
+elsewhere until `behavior.stop`. The player can walk through who follows it, so it is never closed in a corner.
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `distance` | side by side | The space to leave: cells in grid mode, pixels in free mode. |
+| `movement` | that of the character | The id of a movement model. |
+| `betweenRooms` | `false` | Follow the player into the other rooms too. |
+
+## Chase
+
+A chase is a character that follows you faster. Your game decides what happens at the end:
+
+```ts
+rpgoria.behavior.follow('guard', 'mc', { movement: 'run' });
+addMovementHandler({
+  event: 'targetReached',
+  characterId: 'guard',
+  handler: () => {
+    rpgoria.behavior.stop('guard');
+    rpgoria.routine.continue('guard');
+  },
+});
+```
+
+## Wander
+
+```ts
+rpgoria.behavior.wander('cat', { radius: 3, pause: [1, 4] });
+```
+
+The NPC makes short walks around the point where it is, with random pauses, and sometimes only looks around. `radius`
+is in cells, `pause` in seconds. To do it during an NQTR activity, use the `wander` property of its commitment.
+
+## When it ends
+
+- `rpgoria.behavior.stop("cat")` ends it. With `betweenRooms` the NPC goes back to its routine; for the others call
+  `rpgoria.routine.continue`.
+- A new NQTR activity ends it, except for a companion with `betweenRooms`.
+- A command, such as `movement.moveTo`, comes first: when it is done, the behavior continues.
+- `rpgoria.behavior.get("cat")` says which behavior is active. The behaviors are saved.

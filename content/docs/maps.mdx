@@ -1,0 +1,55 @@
+---
+title: Maps and Tiled
+description: Where the characters can walk in each room.
+---
+
+A room without a map has no walls. Register a map with the id of the room:
+
+```ts
+rpgoria.maps.register('kitchen', {
+  columns: 4,
+  rows: 3,
+  blocked: ['####', '#..#', '#..#'],
+  entrances: { default: { x: 1, y: 2, unit: 'cell' } },
+});
+```
+
+| Property | Meaning |
+| --- | --- |
+| `columns`, `rows` | The size, in cells. |
+| `cellWidth`, `cellHeight` | The size of a cell in pixels, if different from the `cellSize` of `init`. |
+| `blocked` | One string per row where `#` is a wall, or the flat list of all the cells. |
+| `obstacles` | Rectangles in pixels, not aligned to the cells. |
+| `entrances` | Where the player appears when `navigator.currentRoom` changes: by the id of the previous room, or `default`. |
+
+The second parameter can be a function that loads the map the first time it is needed.
+`await rpgoria.maps.prepare("kitchen")` loads it in advance. `rpgoria.maps.toCell` and `rpgoria.maps.toPixels`
+convert the positions.
+
+## Doors
+
+A door is an [activity](/docs/interaction) with a place on the map. To add a fade, see [Changing room](/docs/rooms).
+
+## Tiled
+
+`@drincs/rpgoria/tiled` reads the maps made with [Tiled](https://www.mapeditor.org), exported as `.json`.
+
+```ts
+import { loadTiledMap, TiledTileLayer } from '@drincs/rpgoria/tiled';
+
+Assets.add({ alias: 'village-map', src: '/maps/village.json' });
+rpgoria.maps.register('village', () => loadTiledMap('village-map'));
+
+const ground = rpgoria.layers.create('ground');
+ground.addChild(await TiledTileLayer.from('village-map', 'ground'));
+```
+
+In Tiled:
+
+- set the boolean custom property `collides` on a tile, on a whole layer, or on an object, to make it a wall;
+- add an Object Layer called `entrances`: the name of each object is the id of the previous room, or `default`.
+
+Orthogonal maps with a fixed size are supported, also with external tilesets. Infinite maps and compressed
+layers are not: choose CSV, or Base64 without compression.
+
+LDtk and Paper Maker are planned. Until then, convert their data to the object above.

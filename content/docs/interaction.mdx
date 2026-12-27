@@ -1,0 +1,65 @@
+---
+title: Interaction
+description: Talk to the NPCs, open doors, read signs.
+---
+
+## The action button
+
+RPGoria finds what is in front of the player, stops the NPC and turns it. The button and everything that happens
+next belong to your game.
+
+```ts
+async function onActionButton() {
+  const target = rpgoria.interaction.start();
+  if (target?.kind === 'character') {
+    movement.lock('mc');
+    await target.commitment?.run({}); // the onRun of its NQTR commitment
+    movement.unlock('mc');
+    rpgoria.interaction.end(target.characterId);
+  } else {
+    await target?.activity.run({});
+  }
+}
+```
+
+- `find()` is like `start()`, but does nothing: use it to show a hint such as “Talk”.
+- `hold("emma")` stops an NPC and turns it, even if it is not in front of the player.
+- `end("emma")` lets it go back to what it was doing. **Always call it**: until then the NPC stays still, even after
+  loading a save. `end()` is for everyone.
+- `{ reach }` changes how far the player can reach, in pixels.
+
+The parameter of `run` is the `OnRunProps` of NQTR.
+
+## Doors, signs and zones
+
+They are NQTR activities that also have a place. NQTR decides when they are available, with `timeSlot`, `disabled` and
+so on. RPGoria detects that the player has reached them. Your game runs them.
+
+```ts
+const door = new RpgActivity('enter_house', () => rpgoria.changeRoom('house'), {
+  rpg: { x: 6, y: 4, unit: 'cell' },
+});
+const sign = new RpgActivity('read_sign', () => readSign(), {
+  rpg: { x: 8, y: 7, unit: 'cell', trigger: 'interact' },
+});
+RegisteredActivities.add(door, sign);
+RegisteredRooms.add(new RoomBaseModel('village', town, { name: 'Village', activities: [door, sign] }));
+
+addMovementHandler({
+  event: 'activityEntered',
+  handler: ({ activity }) => void activity.run({}),
+});
+```
+
+| Property | Meaning |
+| --- | --- |
+| `x`, `y` | The top left corner of the area. |
+| `width`, `height` | The size. The default is one cell; set it when the unit is `"pixel"`. |
+| `trigger` | `"enter"` (default) emits `activityEntered` when the player walks in. `"interact"` is found by the action button. |
+
+An area is not entered when the player appears in it, so two doors never send the player back and forth.
+
+<Callout title="And the automatic commitments of NQTR?">
+  A commitment with `executionType: "automatic"` starts when the player is in the **room**, not in a point. It works as
+  usual: run the `automaticFunctions` of the current room.
+</Callout>

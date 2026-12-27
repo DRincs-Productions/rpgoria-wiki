@@ -1,0 +1,35 @@
+---
+title: Camera
+description: Maps larger than the screen, zoom and parallax.
+---
+
+The camera follows the player and stops at the limits of the map. A map smaller than the screen is centered. It
+moves the [layers](/docs/layers) made with `rpgoria.layers.create`, so don’t set their position.
+
+```ts
+camera.follow('emma'); // look at someone else
+camera.x = 300; // stop following, and stay here
+camera.follow('mc');
+camera.zoom = 2; // twice as large, immediately
+camera.zoomTo(2); // the same, smoothly
+camera.zoomBy(1.2); // a bit larger than now, smoothly
+```
+
+`camera.x` and `camera.y` are the top left corner of the visible area, in pixels of the map. The camera is saved.
+The limits of the zoom are `camera: { minZoom, maxZoom }` in `rpgoria.init`.
+
+## Convert the points
+
+```ts
+camera.toMap({ x: 20, y: 30 }); // from the canvas to the map, e.g. for a click
+camera.toScreen({ x: 160, y: 96 }); // from the map to the canvas, e.g. for a bubble over a character
+```
+
+## Parallax
+
+```ts
+rpgoria.layers.create('clouds', { parallax: 0.5 });
+```
+
+0 is still, 0.5 moves at half speed, 1 (the default) moves with the ground. For the elements of the interface use the
+UI of your game, or a layer added with `canvas.layers.add`: the camera does not move them.
