@@ -45,6 +45,15 @@ controls.release('right');
 
 Without animations for the left, `ScrollCharacterSprite` mirrors the image, that must face right.
 
+## Look up and down
+
+```ts
+controls.press('up'); // or movement.setDirection('mc', 'up')
+```
+
+The character turns and does not move. While it walks, left and right come first. The spritesheet needs `idle_up` and
+`idle_down`: without them the character keeps looking to the side.
+
 ## Differences from RPGoria
 
 - The characters pass through each other, unless they are `solid`.
@@ -61,6 +70,18 @@ new ScrollCommitment('emma_walk', 'emma', {
 });
 ```
 
+Each point can have a `facing`: the NPC turns there, also up or down, without moving.
+
+```ts
+scroll: {
+  x: 272,
+  wait: 3,
+  facing: 'up', // looks at a window
+  path: [{ x: 620, wait: 2, facing: 'down' }],
+  loop: true,
+}
+```
+
 For all the rest, see [NPC routines](/docs/routines).
 
 ## Doors and interaction
@@ -73,3 +94,24 @@ new ScrollActivity('to_park', () => scrolloria.changeRoom('park'), {
   scroll: { x: 1268, width: 12 },
 });
 ```
+
+### Buildings
+
+A building is another room. Its door is an activity with `trigger: 'up'`, and the way out one with `trigger: 'down'`:
+
+```ts
+new ScrollActivity(
+  'enter_house',
+  () => scrolloria.changeRoom('house', { leaveFacing: 'up', facing: 'up' }),
+  { scroll: { x: 294, width: 24, trigger: 'up' } },
+);
+new ScrollActivity(
+  'leave_house',
+  () => scrolloria.changeRoom('street', { leaveFacing: 'down', facing: 'down' }),
+  { scroll: { x: 48, width: 24, trigger: 'down' } },
+);
+```
+
+When the player presses up in front of the door, `activityEntered` is emitted. `scrolloria.interaction.start()` finds the
+door too, so the action button works as well. `leaveFacing` turns the character before `onLeave`. The triangle that shows
+the way out in the playground is an image of the game.

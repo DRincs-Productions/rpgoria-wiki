@@ -29,6 +29,7 @@ Everything in the first two tables is implemented and tested.
 | `rpgoria.interaction.start(id?, options?)` | Finds what is in front; an NPC stops and turns. |
 | `rpgoria.interaction.find(id?, options?)` | The same, without effects. |
 | `rpgoria.interaction.hold(npcId, id?)` | Stops and turns an NPC at any distance. |
+| `rpgoria.interaction.enter(activityId)` | Emits `activityEntered`, for an activity that begins in your own way. |
 | `rpgoria.interaction.end(npcId?)` | Lets an NPC go back to what it was doing. |
 | `rpgoria.changeRoom(roomId, options?)` | Changes room with your own effects. |
 | `camera.follow(id)`, `x`, `y`, `zoom`, `target` | Moves the camera. |
@@ -62,6 +63,7 @@ From `@drincs/rpgoria/tiled`: `loadTiledMap(asset)`, `tiledToRoomMap(json)`, `Ti
 | `scrolloria.behavior`, `scrolloria.interaction`, `scrolloria.changeRoom` | As in RPGoria. |
 | `scrolloria.routine.continue(id)`, `refresh()` | As in RPGoria. |
 | `movement.setDirection(id, "left" \| "right" \| "stop", options?)` | Walks in a direction. |
+| `movement.setDirection(id, "up" \| "down")` | Turns without moving, and uses the door in front. |
 | `movement.moveTo(id, x, options?)`, `approach`, `cancelMoveTo(id)` | Walks to a point, or near a character. |
 | `movement.teleport(id, { x, roomId, facing }, options?)` | Moves immediately. |
 | `movement.face`, `lock`, `unlock`, `createControls`, `update` | As in RPGoria. |

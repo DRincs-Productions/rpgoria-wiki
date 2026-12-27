@@ -26,7 +26,8 @@ The effects are up to you: any function that returns a promise works, with CSS, 
 | Option | Default | Meaning |
 | --- | --- | --- |
 | `position` | the entrance of the map | Where the player appears. |
-| `facing` | the current one | The direction to face. |
+| `facing` | the current one | The direction to face in the new room. |
+| `leaveFacing` | the current one | The direction to face before leaving, e.g. towards the door. |
 | `onLeave`, `onEnter` | | The effects. |
 
 It returns `false` if the room has not changed: it does not exist, another change is in progress, or a game has been

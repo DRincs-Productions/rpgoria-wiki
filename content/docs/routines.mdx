@@ -32,7 +32,7 @@ RegisteredRooms.add(new RoomBaseModel('village', town, { name: 'Village', routin
 | `facing` | The direction to face at the end. |
 | `movement` | The movement model. |
 
-Each point can have a `wait` in seconds, and an `onReach` function that is called only while the player is in
+Each point can have a `wait` in seconds, a `facing` to turn there, and an `onReach` function that is called only while the player is in
 the room. Your own commitment classes work too, if they have a `rpg` property.
 
 <Callout type="warn">
