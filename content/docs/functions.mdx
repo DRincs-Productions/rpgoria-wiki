@@ -32,6 +32,7 @@ Everything in the first two tables is implemented and tested.
 | `rpgoria.interaction.end(npcId?)` | Lets an NPC go back to what it was doing. |
 | `rpgoria.changeRoom(roomId, options?)` | Changes room with your own effects. |
 | `camera.follow(id)`, `x`, `y`, `zoom`, `target` | Moves the camera. |
+| `camera.zoomTo(value)`, `camera.zoomBy(factor)` | Zooms smoothly. |
 | `camera.toMap(point)`, `camera.toScreen(point)` | Converts the points between the canvas and the map. |
 | `movement.setDirection(id, direction, options?)` | Walks in a direction. |
 | `movement.moveTo(id, position, options?)` | Walks to a point, with an optional marker. |
@@ -65,6 +66,7 @@ From `@drincs/rpgoria/tiled`: `loadTiledMap(asset)`, `tiledToRoomMap(json)`, `Ti
 | `movement.teleport(id, { x, roomId, facing }, options?)` | Moves immediately. |
 | `movement.face`, `lock`, `unlock`, `createControls`, `update` | As in RPGoria. |
 | `camera.follow(id)`, `x`, `zoom`, `target` | Moves the camera. |
+| `camera.zoomTo(value)`, `camera.zoomBy(factor)` | Zooms smoothly, e.g. with the wheel. |
 | `camera.toLevel(x)`, `camera.toScreen(x)` | Converts the points between the canvas and the level. |
 | `addMovementHandler(options)` | Listens to an event. |
 

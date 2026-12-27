@@ -29,4 +29,28 @@ stage.on('pointerdown', (event) => {
 
 A background with parallax `p` must be at least `(level width - screen width) × p + screen width` wide.
 
-`camera.zoom` enlarges the layers from the top left corner. The camera and the parallax are saved.
+## Zoom
+
+```ts
+camera.zoomBy(1.2); // a bit larger than now, smoothly
+camera.zoomTo(1); // back to normal, smoothly
+camera.zoom = 2; // immediately
+```
+
+The library does not listen to the mouse: connect the wheel in your game.
+
+```ts
+element.addEventListener(
+  'wheel',
+  (event) => {
+    event.preventDefault(); // the page must not scroll
+    camera.zoomBy(1.2 ** (-event.deltaY / 100));
+  },
+  { passive: false },
+);
+```
+
+The bottom of the screen stays still, so the ground is always visible. The zoom goes from 1 to 4: change the limits
+with `scrolloria.init({ camera: { minZoom: 1, maxZoom: 3 } })`. Below 1 the images must be larger than the screen.
+
+The camera, the zoom and the parallax are saved.

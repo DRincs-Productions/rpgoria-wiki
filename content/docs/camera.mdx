@@ -10,10 +10,13 @@ moves the [layers](/docs/layers) made with `rpgoria.layers.create`, so don’t s
 camera.follow('emma'); // look at someone else
 camera.x = 300; // stop following, and stay here
 camera.follow('mc');
-camera.zoom = 2; // twice as large
+camera.zoom = 2; // twice as large, immediately
+camera.zoomTo(2); // the same, smoothly
+camera.zoomBy(1.2); // a bit larger than now, smoothly
 ```
 
 `camera.x` and `camera.y` are the top left corner of the visible area, in pixels of the map. The camera is saved.
+The limits of the zoom are `camera: { minZoom, maxZoom }` in `rpgoria.init`.
 
 ## Convert the points
 
